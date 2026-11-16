@@ -29,9 +29,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.VisualStudio.Extensibility" Version="17.14.2098" />
-    <PackageReference Include="Nerdbank.Streams" Version="2.13.16" />
-    <PackageReference Include="System.Text.Json" Version="11.0.0-preview.1.26104.118" />
+    <PackageReference Include="Microsoft.VisualStudio.Extensibility" Version="18.12.1603" />
+    <PackageReference Include="Nerdbank.Streams" Version="2.15.4-alpha" />
+    <PackageReference Include="System.Text.Json" Version="11.0.0" />
   </ItemGroup>
 
   <ItemGroup>
