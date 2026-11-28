@@ -39,7 +39,7 @@ sealed class RepeaterAccessType
     internal Result GetResult(Category category, Result leftResult, TypeBase right)
     {
         var rightResult = right
-            .GetConversion(category | Category.Type, IndexType)
+            .GetConversionTo(category | Category.Type, IndexType)
             .AutomaticDereferencedAligned;
 
         return GetResult(category, (leftResult + rightResult)!);

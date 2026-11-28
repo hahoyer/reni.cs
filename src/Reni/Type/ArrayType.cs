@@ -196,7 +196,7 @@ sealed class ArrayType
         => base.DeclarationOptions.Concat(InternalDeclarationOptions);
 
     internal override int? GetSmartArrayLength(TypeBase elementType)
-        => ElementType.IsConvertible(elementType)? Count : base.GetSmartArrayLength(elementType);
+        => ElementType.IsConvertibleTo(elementType)? Count : base.GetSmartArrayLength(elementType);
 
     protected override Size GetSize() => ElementType.OverView.Size * Count;
 
@@ -281,11 +281,11 @@ sealed class ArrayType
             .Dereference;
 
         var newCount = argumentsType.GetArrayLength(ElementAccessType);
-        var isElementArgument = newCount == 1 && argumentsType.IsConvertible(ElementAccessType);
+        var isElementArgument = newCount == 1 && argumentsType.IsConvertibleTo(ElementAccessType);
         var newElementsResultRaw
             = isElementArgument
-                ? argumentsType.GetConversion(category | Category.Type, ElementAccessType)
-                : argumentsType.GetConversion(category | Category.Type, ElementType.GetArray(newCount, options));
+                ? argumentsType.GetConversionTo(category | Category.Type, ElementAccessType)
+                : argumentsType.GetConversionTo(category | Category.Type, ElementType.GetArray(newCount, options));
 
         var newElementsResult = newElementsResultRaw.AutomaticDereferencedAligned;
 

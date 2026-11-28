@@ -83,12 +83,12 @@ sealed class ForeignCodeType : TypeBase, IImplementation, IFunction
         }
 
         internal bool IsConvertibleFrom(TypeBase argsType) 
-            => argsType.IsConvertible(ArgsType);
+            => argsType.IsConvertibleTo(ArgsType);
 
         internal Result GetResult(Category category, TypeBase argsType)
             => ResultType
                 .GetResult(category, GetCode)
-                .ReplaceArguments(argsType.GetConversion(category, ArgsType));
+                .ReplaceArguments(argsType.GetConversionTo(category, ArgsType));
     }
 
     static ForeignCodeType()

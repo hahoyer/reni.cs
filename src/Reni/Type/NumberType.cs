@@ -137,7 +137,7 @@ sealed class NumberType
 
         if(destination != null)
             return OperationResult(category, operation, destination)
-                .ReplaceArguments(c => right.GetConversion(c, destination.Make.Pointer));
+                .ReplaceArguments(c => right.GetConversionTo(c, destination.Make.Pointer));
 
         NotImplementedMethod(category, right, operation);
         return null!;

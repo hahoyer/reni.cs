@@ -73,7 +73,7 @@ sealed class CondSyntax : ValueSyntax
 
         var commonType = CommonType(context);
         return branchResult.Type
-                .GetConversion(category | Category.Type, commonType)
+                .GetConversionTo(category | Category.Type, commonType)
                 .ReplaceArguments(branchResult)
             & category;
     }

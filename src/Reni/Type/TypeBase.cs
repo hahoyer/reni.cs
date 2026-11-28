@@ -165,7 +165,7 @@ abstract partial class TypeBase
 
     internal virtual int? GetSmartArrayLength(TypeBase elementType)
     {
-        if(IsConvertible(elementType))
+        if(IsConvertibleTo(elementType))
             return 1;
 
         NotImplementedMethod(elementType);
@@ -185,7 +185,7 @@ abstract partial class TypeBase
             .Type
             .ExpectNotNull(()
                 => (null, "GetTypeOperatorApply requires type category for argument:\n " + argResult.Dump()))
-            .GetConversion(argResult.CompleteCategory, this)
+            .GetConversionTo(argResult.CompleteCategory, this)
             .ReplaceArguments(argResult);
 
     protected virtual Result GetDeAlign(Category category) => GetArgumentResult(category);
@@ -212,7 +212,7 @@ abstract partial class TypeBase
         try
         {
             BreakExecution();
-            var result = argumentsType.GetConversion(category, this);
+            var result = argumentsType.GetConversionTo(category, this);
             return ReturnMethodDump(result);
         }
         finally
@@ -370,9 +370,9 @@ abstract partial class TypeBase
 
     internal TypeBase GetCommonType(TypeBase elseType)
     {
-        if(elseType.IsConvertible(this))
+        if(elseType.IsConvertibleTo(this))
             return this;
-        if(IsConvertible(elseType))
+        if(IsConvertibleTo(elseType))
             return elseType;
 
         var thenConversions = ConversionService.ClosureService.GetResult(this);
@@ -453,10 +453,10 @@ abstract partial class TypeBase
         return searchResults.SpecialExecute(category);
     }
 
-    internal bool IsConvertible(TypeBase destination) // todo: rename to IsConvertibleTo
+    internal bool IsConvertibleTo(TypeBase destination) 
         => ConversionService.FindPath(this, destination) != null;
 
-    internal Result GetConversion(Category category, TypeBase destination) // todo: rename to GetConversionTo
+    internal Result GetConversionTo(Category category, TypeBase destination) 
     {
         if(Category.Type.Replenished.Contains(category))
             return (destination.GetIsHollow()? destination : destination.Make.Pointer).GetResult(category);
@@ -602,7 +602,7 @@ abstract partial class TypeBase
     {
         if(Make.AutomaticDereferenceType == right.Make.AutomaticDereferenceType)
             return GetIdentityOperationResult(category, isEqual)
-                .ReplaceArguments(c => right.GetConversion(c, Make.AutomaticDereferenceType.Make.Pointer));
+                .ReplaceArguments(c => right.GetConversionTo(c, Make.AutomaticDereferenceType.Make.Pointer));
 
         return Root.BitType.GetResult
         (
@@ -638,7 +638,7 @@ abstract partial class TypeBase
             var textItemType = (Root.BitType * Size.TextItemSize.ToInt()).TextItem;
             var count = GetArrayLength(textItemType);
             var textType = (textItemType*count).Text;
-            var result = GetConversion(Category.All, textType);
+            var result = GetConversionTo(Category.All, textType);
             return ReturnMethodDump(result);
         }
         finally
@@ -650,7 +650,7 @@ abstract partial class TypeBase
     internal Result GetConversionToNumber(int count)
     {
         var targetType = (Root.BitType * count).Number;
-        var result = GetConversion(Category.All, targetType);
+        var result = GetConversionTo(Category.All, targetType);
         return result;
     }
 

@@ -71,7 +71,7 @@ abstract class SetterTargetType
         {
             BreakExecution();
             var sourceResult = right
-                .GetConversion(category | Category.Type, ValueType.Make.ForcedPointer);
+                .GetConversionTo(category | Category.Type, ValueType.Make.ForcedPointer);
             Dump("sourceResult", sourceResult);
             BreakExecution();
 

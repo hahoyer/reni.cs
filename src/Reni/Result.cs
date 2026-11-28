@@ -386,7 +386,7 @@ sealed class Result : DumpableObject, IAggregateable<Result>
                 return this;
 
             return Type
-                .GetConversion(CompleteCategory, destinationType)
+                .GetConversionTo(CompleteCategory, destinationType)
                 .ReplaceArguments(this);
         }
     }
@@ -792,7 +792,7 @@ sealed class Result : DumpableObject, IAggregateable<Result>
     internal Result GetConversion(TypeBase target)
         => Type
             .ExpectNotNull(() => (null, "GetConversion requires type category:\n " + Dump()))
-            .GetConversion(CompleteCategory, target)
+            .GetConversionTo(CompleteCategory, target)
             .ReplaceArguments(this);
 
     internal object GetValue(IExecutionContext context)
