@@ -4,14 +4,10 @@
         <TargetTypeEx>CSharp.Library</TargetTypeEx>
         <Nullable>enable</Nullable>
     </PropertyGroup>
-    
+
     <ItemGroup>
-        <PackageReference Include="hw.CompilerTools" Version="26.1.0-alpha">
-          <PrivateAssets>all</PrivateAssets>
-        </PackageReference>
-        <PackageReference Include="hw.UnitTest" Version="26.1.0-alpha">
-          <PrivateAssets>all</PrivateAssets>
-        </PackageReference>
+        <PackageReference Include="hw.CompilerTools" Version="26.1.1" />
+        <PackageReference Include="hw.UnitTest" Version="26.1.1" />
         <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
         <PackageReference Include="Microsoft.VisualStudio.TextTemplating.Interfaces.11.0" Version="17.0.32112.339" />
         <PackageReference Include="System.CodeDom" Version="11.0.0" />
