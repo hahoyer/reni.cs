@@ -29,7 +29,7 @@ sealed class Text : TerminalSyntaxToken, IIssueTokenClass
             .RootContext.BitType.GetArray(BitsConst.BitSize(data.FirstOrDefault().GetType()))
             .TextItem
             .GetArray(data.Length)
-            .TextItem
+            .Text
             .GetResult
                 (category, () => BitsConst.ConvertAsText(data).Code, Closures.GetVoid);
     }

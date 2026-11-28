@@ -1,5 +1,4 @@
 ﻿using System.Collections;
-using hw.Scanner;
 
 namespace Reni;
 
@@ -9,18 +8,108 @@ sealed class SourceList
         , IMultiSourceProvider
         , ITextProvider
 {
+    sealed class Enumerator : IEnumerator<char>
+    {
+        readonly SourceList Parent;
+        int CurrentIndex;
+        IEnumerator<char> CurrentFile;
+
+        char Current => CurrentFile.Current;
+
+        public Enumerator(SourceList parent)
+        {
+            Parent = parent;
+            CurrentFile = Parent.Target[CurrentIndex].Data.GetEnumerator();
+        }
+
+        public void Dispose() => CurrentFile.Dispose();
+
+        object IEnumerator.Current => Current;
+
+        bool IEnumerator.MoveNext()
+        {
+            if(CurrentFile.MoveNext())
+                return true;
+            CurrentFile.Dispose();
+            CurrentIndex++;
+            if(CurrentIndex >= Parent.Target.Length)
+                return false;
+            CurrentFile = Parent.Target[CurrentIndex].Data.GetEnumerator();
+            return true;
+        }
+
+        void IEnumerator.Reset()
+        {
+            CurrentFile.Dispose();
+            CurrentIndex = 0;
+            CurrentFile = Parent.Target[CurrentIndex].Data.GetEnumerator();
+        }
+
+        char IEnumerator<char>.Current => Current;
+    }
+
     readonly Source[] Target;
-    string Data => Target.Select(t => t.Data).Aggregate("", (c, n) => c + n);
+
+    int Length => Target.Sum(t => t.Length);
+
+    string this[Range range]
+    {
+        get
+        {
+            var start = range.Start.GetOffset(Length);
+            var end = range.End.GetOffset(Length);
+            var result = "";
+            foreach(var source in Target)
+            {
+                var partStart = Restrict(start, source.Length);
+                var partEnd = Restrict(end, source.Length);
+                result += source[partStart..partEnd];
+                start -= source.Length;
+                end -= source.Length;
+            }
+
+            return result;
+        }
+    }
+
+    char this[Index index]
+    {
+        get
+        {
+            var position = index.GetOffset(Length);
+            foreach(var source in Target)
+            {
+                if(position < source.Length)
+                    return source[new Index(position)];
+                position -= source.Length;
+            }
+
+            return '\0';
+        }
+    }
 
     public SourceList(IEnumerable<ISourceProvider> target)
         => Target = target
             .Select(t => new Source(t, t.Identifier))
             .ToArray();
 
-    IEnumerator IEnumerable.GetEnumerator() => Data.GetEnumerator();
-    IEnumerator<char> IEnumerable<char>.GetEnumerator() => Data.GetEnumerator();
+    IEnumerator IEnumerable.GetEnumerator() => new Enumerator(this);
+    IEnumerator<char> IEnumerable<char>.GetEnumerator() => new Enumerator(this);
 
     SourcePosition IMultiSourceProvider.Position(int position, bool isEnd)
+        => Position(position, isEnd);
+
+
+    ITextProvider ISourceProvider.Data => this;
+    string? ISourceProvider.Identifier => null;
+    bool ISourceProvider.IsPersistent => Target.Any(t => t.IsPersistent);
+    int ISourceProvider.Length => Length;
+
+    string ITextProvider.this[Range range] => this[range];
+
+    char ITextProvider.this[Index index] => this[index];
+
+    SourcePosition Position(int position, bool isEnd)
     {
         foreach(var source in Target)
         {
@@ -38,10 +127,5 @@ sealed class SourceList
         throw new ArgumentOutOfRangeException(nameof(position));
     }
 
-    ITextProvider ISourceProvider.Data => this;
-    string? ISourceProvider.Identifier => null;
-    bool ISourceProvider.IsPersistent => Target.Any(t => t.IsPersistent);
-    int ISourceProvider.Length => Target.Sum(t => t.Length);
-    string ITextProvider.this[Range range] => Data[range];
-    char ITextProvider.this[Index index] => Data[index];
+    static int Restrict(int start, int length) => T(T(start, 0).Max(), length).Min();
 }

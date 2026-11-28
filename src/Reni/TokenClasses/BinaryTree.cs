@@ -107,7 +107,6 @@ public sealed class BinaryTree : DumpableObject, ISyntax, ValueCache.IContainer,
             .Span(RightMost.Token.End);
 
     [DisableDump]
-    // ReSharper disable once FunctionRecursiveOnAllPaths
     internal BinaryTree LeftMost => Left?.LeftMost ?? this;
 
     [DisableDump]
@@ -355,8 +354,7 @@ public sealed class BinaryTree : DumpableObject, ISyntax, ValueCache.IContainer,
     {
         if(InnerTokenClass is not IRightBracket rightParenthesis)
             return null;
-        var leftParenthesis = Left?.InnerTokenClass as ILeftBracket;
-        if(leftParenthesis != null)
+        if(Left?.InnerTokenClass is ILeftBracket leftParenthesis)
             (leftParenthesis.Level <= rightParenthesis.Level).Assert();
         return rightParenthesis.Setup;
     }

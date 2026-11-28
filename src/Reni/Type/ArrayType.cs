@@ -64,6 +64,10 @@ sealed class ArrayType
     [SmartNode]
     readonly ValueCache<TextItemType> TextItemCache;
 
+    [Node]
+    [SmartNode]
+    readonly ValueCache<TextType> TextCache;
+
     Options OptionsValue { get; }
 
     [DisableDump]
@@ -75,6 +79,9 @@ sealed class ArrayType
 
     [DisableDump]
     internal NumberType Number => NumberCache.Value;
+
+    [DisableDump]
+    internal TextType Text => TextCache.Value;
 
     [DisableDump]
     internal TextItemType TextItem => TextItemCache.Value;
@@ -110,6 +117,7 @@ sealed class ArrayType
         RepeaterAccessTypeCache = new(() => new(this));
         NumberCache = new(() => new(this));
         TextItemCache = new(() => new(this));
+        TextCache = new(() => new(this));
         StopByObjectIds();
     }
 
@@ -124,8 +132,11 @@ sealed class ArrayType
         => ForcedConversion(destination).NullableToArray();
 
     TypeBase IRepeaterType.ElementType => ElementType;
+
     TypeBase IRepeaterType.IndexType => Root.BitType.Number(IndexSize.ToInt());
+
     bool IRepeaterType.IsMutable => IsMutable;
+
     Root IRepeaterType.Root => Root;
 
     IImplementation ISymbolProviderForPointer<ArrayReference>.Feature
@@ -167,11 +178,14 @@ sealed class ArrayType
     IImplementation ISymbolProviderForPointer<TextItem>.Feature
         => Feature.Extension.Value(TextItemResult);
 
+    protected override bool GetCanBeTextItem() => ElementType.OverView.CanBeTextItem;
+
 
     protected override bool GetIsHollow() => Count == 0 || ElementType.OverView.IsHollow;
 
     protected override string GetDumpPrintText()
         => "(" + ElementType.OverView.DumpPrintText + ")*" + Count + OptionsValue.DumpPrintText;
+
     internal override CompoundView FindRecentCompoundView() => ElementType.FindRecentCompoundView();
 
     internal override IImplementation GetFunctionDeclarationForPointerType()

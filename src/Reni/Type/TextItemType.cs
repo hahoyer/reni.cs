@@ -15,13 +15,22 @@ sealed class TextItemType
 {
     public TextItemType(ArrayType parent)
         : base(parent)
-        => (!parent.OverView.IsHollow).Assert();
+    {
+        (!parent.OverView.IsHollow).Assert(parent.Dump);
+        parent.OverView.CanBeTextItem.Assert(parent.Dump);
+    }
 
     IImplementation ISymbolProviderForPointer<DumpPrintToken>.Feature
         => Feature.Extension.Value(GetDumpPrintTokenResult);
 
-    IImplementation? ISymbolProviderForPointer<ToNumberOfBase>.Feature
+    IImplementation ISymbolProviderForPointer<ToNumberOfBase>.Feature
         => Feature.Extension.MetaFeature(ToNumberOfBaseResult);
+
+    protected override bool GetIsHollow() => Parent.OverView.IsHollow;
+    protected override Size GetSize() => Parent.OverView.Size;
+
+    internal override int? GetSmartArrayLength(TypeBase elementType)
+        => elementType.GetSmartArrayLengthForTextItem(Parent);
 
     protected override Result ParentConversionResult(Category category)
     {
@@ -32,6 +41,11 @@ sealed class TextItemType
     [DisableDump]
     protected override CodeBase DumpPrintCode
         => Make.ArgumentCode.GetDumpPrintText(Parent.OverView.Size);
+
+    internal override int? GetSmartArrayLengthForTextItem(ArrayType parent) => parent.GetSmartArrayLength(Parent);
+    protected override bool GetCanBeTextItem() => false;
+
+    protected override string GetNodeDump() => $"text_item({Parent.NodeDump})";
 
     Result ToNumberOfBaseResult(Category category, ResultCache left, ContextBase context, ValueSyntax? right)
     {

@@ -290,8 +290,9 @@ public sealed class Compiler
     public static Compiler FromFiles(string[] fileNames, CompilerParameters? parameters = null)
     {
         var moduleName = ModuleNameFromFileName(fileNames.Last());
-        return new(new(new SourceList(fileNames.Select(f => new FileSourceProvider(f.ToSmbFile())))), moduleName
-            , parameters);
+        var sourceProvider = new SourceList(fileNames.Select(f => new FileSourceProvider(f.ToSmbFile())));
+        var source = new Source(sourceProvider);
+        return new(source, moduleName, parameters);
     }
 
     public static Compiler FromText
@@ -313,7 +314,7 @@ public sealed class Compiler
             item.Syntax.AssertIsNotNull(() => item.LogDump());
     }
 
-    CodeContainer GetCodeContainer() => new(Syntax, Root, ModuleName, Source.Data?[0..] ?? "");
+    CodeContainer GetCodeContainer() => new(Syntax, Root, ModuleName, Source.Data[0..]);
 
     static string ModuleNameFromFileName(string fileName)
         => "_" + Path.GetFileName(fileName).Symbolize();

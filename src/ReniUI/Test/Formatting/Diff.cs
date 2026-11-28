@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace ReniUI.Test.Formatting;
@@ -285,7 +286,7 @@ public abstract class Diff
                 s = Regex.Replace(s, "\\s+", " "); // TODO: optimization: faster blank removal.
 
             if(ignoreCase)
-                s = s.ToLower();
+                s = s.ToLower(CultureInfo.InvariantCulture);
 
             aCode = h[s];
             if(aCode == null)

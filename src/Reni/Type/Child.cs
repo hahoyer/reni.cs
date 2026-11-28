@@ -28,4 +28,6 @@ abstract class Child<TParent>
 
     [DisableDump]
     internal override Root Root => Parent.Root;
+
+    protected override bool GetCanBeTextItem() => Parent.OverView.CanBeTextItem;
 }

@@ -97,7 +97,7 @@ static class Extension
                 configuration.Formatter
             );
 
-            string localCanonize(string target1) => target1.Replace("\r\n", "\n")
+            static string localCanonize(string target1) => target1.Replace("\r\n", "\n")
             //    .Replace("\n","|||\n")
             ;
 

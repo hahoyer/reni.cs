@@ -21,9 +21,9 @@ namespace ReniUI.Test
             (issue.IssueId == IssueId.InvalidSuffixExpression).Assert();
             (issue.Message == "Using terminal as suffix is invalid.").Assert();
 
-            var x = compiler.GetToken(text.IndexOf("som"));
+            var x = compiler.GetToken(text.IndexOf("som", StringComparison.Ordinal));
             x.AssertNotNull();
-            var y = compiler.GetToken(text.IndexOf("'"));
+            var y = compiler.GetToken(text.IndexOf("'", StringComparison.Ordinal));
             y.AssertNotNull();
         }
     }

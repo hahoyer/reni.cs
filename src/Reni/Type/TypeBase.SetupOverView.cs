@@ -19,5 +19,6 @@ abstract partial class TypeBase
         internal bool IsWeakReference => Parent.Make.CheckedReference != null && Parent.Make.CheckedReference.IsWeak;
         internal bool HasQuickSize => Parent.GetHasQuickSize();
         internal string DumpPrintText => Parent.GetDumpPrintText();
+        internal bool CanBeTextItem => Parent.GetCanBeTextItem();
     }
 }

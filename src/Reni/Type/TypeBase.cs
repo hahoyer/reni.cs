@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using hw.Scanner;
 using Reni.Basics;
 using Reni.Code;
 using Reni.Context;
@@ -124,7 +123,7 @@ abstract partial class TypeBase
             .DefinedNames
             .Where(IsDeclarationOption)
             .Select(item => item.Id)
-            .OrderBy(item => item)
+            .OrderBy(item => item, StringComparer.Ordinal)
             .ToArray();
 
     protected virtual IEnumerable<IGenericProviderForType> GetGenericProviders()
@@ -287,6 +286,14 @@ abstract partial class TypeBase
         NotImplementedMethod(data);
         return default!;
     }
+
+    internal virtual int? GetSmartArrayLengthForTextItem(ArrayType parent)
+    {
+        NotImplementedMethod(parent);
+        return default;
+    }
+
+    protected virtual bool GetCanBeTextItem() => true;
 
     Issue GetMissingDeclarationIssue(SourcePart position)
         => Cache.MissingDeclarationIssue[position];
@@ -588,7 +595,7 @@ abstract partial class TypeBase
             ? GetMissingDeclarationIssue(currentTarget)
             : IssueId.AmbiguousSymbol.GetIssue(Root, currentTarget, this, searchResults);
 
-        return new(category, [..left.Issues, issue]);
+        return new(category, [.. left.Issues, issue]);
     }
 
     Result GetIdentityOperationResult(Category category, TypeBase right, bool isEqual)
@@ -628,9 +635,9 @@ abstract partial class TypeBase
         StartMethodDump(false);
         try
         {
-            var textItemType = Root.BitType.GetArray(Size.TextItemSize.ToInt()).TextItem;
+            var textItemType = (Root.BitType * Size.TextItemSize.ToInt()).TextItem;
             var count = GetArrayLength(textItemType);
-            var textType = textItemType.GetArray(count).TextItem;
+            var textType = (textItemType*count).Text;
             var result = GetConversion(Category.All, textType);
             return ReturnMethodDump(result);
         }
