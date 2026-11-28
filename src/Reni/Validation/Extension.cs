@@ -77,7 +77,7 @@ static class Extension
                     var variants = additionalInformation
                         .Skip(1)
                         .Select(item => "\n" + SearchResultFormatter(item))
-                        .Stringify("")
+                        .Stringify()
                         .Indent();
                     return $"Multiple definitions found at type {TypeFormatter(additionalInformation[0])}.{variants}";
                 }

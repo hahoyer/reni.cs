@@ -31,7 +31,7 @@ public sealed class Issue : DumpableObject, IEquatable<Issue>
             var result = Position.Id == "("
                 ? Position.Start.FilePosition(Tag) + " Functional"
                 : Position.FileErrorPosition(Tag);
-            var additionalInformation = AdditionalInformation.Select(p => " " + p.GetNodeDump()).Stringify("");
+            var additionalInformation = AdditionalInformation.Select(p => " " + p.GetNodeDump()).Stringify();
             return result + additionalInformation;
         }
     }

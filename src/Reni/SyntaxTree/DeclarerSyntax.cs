@@ -153,7 +153,7 @@ sealed class DeclarerSyntax : DumpableObject
         => base.GetNodeDump()
             + "["
             + (Name?.Value ?? "")
-            + Tags.Select(tag => "!" + ((tag.Value as TokenClass)?.Id ?? "?")).Stringify("")
+            + Tags.Select(tag => "!" + ((tag.Value as TokenClass)?.Id ?? "?")).Stringify()
             + "]";
 
     internal Syntax? GetDirectChild(int index)

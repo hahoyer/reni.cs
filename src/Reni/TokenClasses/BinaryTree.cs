@@ -107,6 +107,7 @@ public sealed class BinaryTree : DumpableObject, ISyntax, ValueCache.IContainer,
             .Span(RightMost.Token.End);
 
     [DisableDump]
+    // ReSharper disable once FunctionRecursiveOnAllPaths
     internal BinaryTree LeftMost => Left?.LeftMost ?? this;
 
     [DisableDump]

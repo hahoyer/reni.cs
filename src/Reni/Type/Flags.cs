@@ -7,7 +7,7 @@ sealed class Flags : DumpableObject
     internal string Id { get; private set; }
 
     internal string DumpPrintText
-        => Names.Select((name, i) => Value(i)? "[" + name + "]" : "").Stringify("");
+        => Names.Select((name, i) => Value(i)? "[" + name + "]" : "").Stringify();
 
     internal bool IsValid => CurrentIndex == Id.Length;
 
